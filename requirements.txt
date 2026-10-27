@@ -1,0 +1,22 @@
+# Core
+numpy>=1.26
+pandas>=2.2
+pyarrow>=15.0
+
+# Visualisation & EDA
+matplotlib>=3.8
+seaborn>=0.13
+
+# Modelling
+scikit-learn>=1.5
+imbalanced-learn>=0.12
+
+# Notebooks & tooling
+jupyterlab>=4.2
+nbdime>=4.0
+pre-commit>=3.7
+ruff>=0.6
+
+# Added later, once the dataset and AI-assisted method are chosen:
+# ydata-profiling, cleanlab, sdv, sentence-transformers, streamlit
+# xgboost / lightgbm (on macOS these need `brew install libomp`)
