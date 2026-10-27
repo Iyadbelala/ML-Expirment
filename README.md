@@ -13,6 +13,8 @@ A controlled, leakage-free experiment across three or more machine learning mode
 
 *Master's in Data Science: Data Science Programming · Machine Learning · Data Analysis*
 
+[Overview](#overview) · [Methodology](#methodology) · [Getting started](#getting-started) · [Dataset](#dataset) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Team](#team)
+
 </div>
 
 ---
@@ -28,6 +30,7 @@ small but complete system that takes one real-world dataset and processes it **t
 Both versions are then used to train the **same set of models**, on the **same splits**, scored by the **same
 evaluation function**. Any difference in results can therefore be attributed to the preprocessing alone.
 
+> [!IMPORTANT]
 > The quality of the reasoning and the experimental design matters more than the highest score.
 > A negative or mixed result is a valid outcome if the experiment is sound.
 
@@ -45,30 +48,40 @@ flowchart LR
     F --> G[Comparative experiment<br/>performance · runtime · cost]
 ```
 
-The AI-assisted method is chosen **from the evidence, not in advance**:
+<details>
+<summary><b>Which AI-assisted method?</b> It is chosen from the EDA evidence, not in advance (click to expand)</summary>
 
-| Data issue found in EDA | Candidate method |
-|---|---|
-| Missing values | KNN / iterative (model-based) imputation |
-| Anomalies & outliers | Isolation Forest, autoencoder |
-| Potentially incorrect labels | Cleanlab (confident learning) |
-| Class imbalance | SMOTE, CTGAN (training folds only) |
-| Inconsistent text categories | LLM-assisted category normalization |
-| Unstructured text | Pretrained embeddings vs. a TF-IDF baseline |
+<br/>
 
-## Experimental protocol
+| Data issue found in EDA | Candidate method | Guard rail |
+|---|---|---|
+| Missing values | KNN / iterative (model-based) imputation | Fit on training data only; score imputation against known values |
+| Anomalies & outliers | Isolation Forest, autoencoder | An unusual value is not automatically an error; justify every removal |
+| Potentially incorrect labels | Cleanlab (confident learning) | Never uses test labels |
+| Class imbalance | SMOTE, CTGAN | Training folds only; check that synthetic records are plausible |
+| Inconsistent text categories | LLM-assisted category normalization | Keep raw values; log prompts and manual checks |
+| Unstructured text | Pretrained embeddings | Compared against a TF-IDF baseline |
 
-Every pull request is checked against these rules:
+</details>
 
-- **One fixed split.** The test set is created once by `src/data.py`, saved to disk, and only used for final evaluation.
-- **No leakage.** Imputers, scalers, encoders and every AI-assisted transformer are fit on training data only, inside a scikit-learn `Pipeline`.
-- **Resampling only inside training folds.** SMOTE / CTGAN are never applied before splitting.
-- **Fair comparison.** Same models, same splits, same `evaluate()`, same `RANDOM_STATE`.
-- **Honest metrics.** Classification: F1, precision, recall, ROC-AUC, confusion matrix (never accuracy alone).
-  Regression: MAE, RMSE, R². Plus runtime, complexity, interpretability and API cost.
-- **Traceability.** Raw data stays untouched; every run is logged in `results/experiments.csv` with its commit hash.
+<details>
+<summary><b>Experimental protocol</b>: the rules every pull request is checked against</summary>
 
-## Repository structure
+<br/>
+
+- [x] **One fixed split.** The test set is created once by `src/data.py`, saved to disk, and only used for final evaluation.
+- [x] **No leakage.** Imputers, scalers, encoders and every AI-assisted transformer are fit on training data only, inside a scikit-learn `Pipeline`.
+- [x] **Resampling only inside training folds.** SMOTE / CTGAN are never applied before splitting.
+- [x] **Fair comparison.** Same models, same splits, same `evaluate()`, same `RANDOM_STATE`.
+- [x] **Honest metrics.** Classification: F1, precision, recall, ROC-AUC, confusion matrix (never accuracy alone). Regression: MAE, RMSE, R². Plus runtime, complexity, interpretability and API cost.
+- [x] **Traceability.** Raw data stays untouched; every run is logged in `results/experiments.csv` with its commit hash.
+
+</details>
+
+<details>
+<summary><b>Repository structure</b></summary>
+
+<br/>
 
 ```
 ML-Expirment/
@@ -94,86 +107,160 @@ ML-Expirment/
 
 Folders for the Streamlit app, the LaTeX report and LLM prompts are added at the stage that needs them.
 
+</details>
+
+<p align="right"><a href="#ai-assisted-data-preprocessing--comparative-ml-modeling">↑ back to top</a></p>
+
 ## Getting started
 
 **Prerequisites:** Python 3.11+ and Git.
 
 ```bash
-# 1. Clone
 git clone https://github.com/Iyadbelala/ML-Expirment.git
 cd ML-Expirment
 
-# 2. Create and activate a virtual environment
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
-# 3. Install dependencies and the project package
 pip install -r requirements.txt
 pip install -e .                   # makes `from src import ...` work in notebooks
+pre-commit install                 # strips notebook outputs, runs ruff
 
-# 4. Enable the Git hooks (strips notebook outputs, runs ruff)
-pre-commit install
-
-# 5. Launch
 jupyter lab
 ```
 
-Using the shared code from a notebook:
+<details>
+<summary><b>Using the shared code from a notebook</b></summary>
+
+<br/>
 
 ```python
-from src import config
-from src.data import load_raw, make_splits, get_xy
+import time
+from sklearn.pipeline import Pipeline
+
+from src.data import load_raw, load_splits, get_xy
 from src.preprocessing import build_baseline
 from src.models import get_models
 from src.evaluation import evaluate, log_experiment
+
+df = load_raw()
+split = load_splits()                       # the one saved split, shared by everyone
+X_train, y_train = get_xy(df, split, "train")
+X_val, y_val = get_xy(df, split, "val")
+numeric, categorical = [...], [...]         # column lists decided in EDA
+
+for name, model in get_models().items():
+    pipe = Pipeline([("prep", build_baseline(numeric, categorical)), ("model", model)])
+    start = time.perf_counter()
+    pipe.fit(X_train, y_train)
+    scores = evaluate(y_val, pipe.predict(X_val), pipe.predict_proba(X_val))
+    log_experiment("baseline", name, scores, time.perf_counter() - start, author="your-name")
 ```
+
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+<br/>
+
+| Problem | Fix |
+|---|---|
+| `ModuleNotFoundError: No module named 'src'` | Run `pip install -e .` from the repo root, inside the virtual environment |
+| `FileExistsError` from `make_splits()` | The split already exists. Use `load_splits()` so everyone shares the same test set |
+| Huge notebook diffs | Run `pre-commit install` once; `nbstripout` then strips outputs on every commit |
+| XGBoost / LightGBM fail to load on macOS | `brew install libomp` |
+
+</details>
 
 ## Dataset
 
 The dataset is selected on **October 31, 2026** from the five proposed candidates:
 
-| Candidate | Likely task |
-|---|---|
-| NYC Parking Tickets | Violation-type classification |
-| CMS Open Payments 2025 | Payment-nature classification / amount regression |
-| Divvy Bike Trips | Member vs. casual classification / trip-duration regression |
-| ACS PUMS 2022 California | Income classification / regression |
-| Hotel Reservation | Booking-cancellation prediction |
+| Candidate | Likely task | Explored by |
+|---|---|---|
+| NYC Parking Tickets | Violation-type classification | [@Iyadbelala](https://github.com/Iyadbelala) |
+| Hotel Reservation | Booking-cancellation prediction | [@Iyadbelala](https://github.com/Iyadbelala) |
+| CMS Open Payments 2025 | Payment-nature classification / amount regression | [@radjaa-b](https://github.com/radjaa-b) |
+| ACS PUMS 2022 California | Income classification / regression | [@radjaa-b](https://github.com/radjaa-b) |
+| Divvy Bike Trips | Member vs. casual classification / trip-duration regression | [@douaa-kk](https://github.com/douaa-kk) |
 
-Data is **never committed**. Download instructions, source, license and a dataset card will be added here once
-the choice is made. Raw files go in `data/raw/`.
+> [!NOTE]
+> Data is **never committed**. Download instructions, source, license and a dataset card will be added here
+> once the choice is made. Raw files go in `data/raw/`.
 
 ## Roadmap
 
-| Stage | Deliverable | Due |
-|---|---|---|
-| 0 | Group creation & dataset selection | Oct 31, 2026 |
-| 1–2 | Problem statement, dataset card, EDA | Nov 7, 2026 |
-| 3–4 | Baseline pipeline + AI-assisted pipeline with before/after evidence | Nov 21, 2026 |
-| 5–6 | Comparative modeling + baseline vs. AI-assisted experiment | Dec 3, 2026 |
-| 7–9 | LaTeX report, final notebooks, Google Sites portfolio | Dec 7, 2026 |
-| 10 | Project defense | Dec 8–9, 2026 |
-| ★ | Bonus: interactive Streamlit interface | Dec 6, 2026 |
+![Progress](https://img.shields.io/badge/progress-stage%200%20of%2010-blue)
+
+| | Stage | Deliverable | Due |
+|:-:|---|---|---|
+| 🟡 | 0 | Group creation & dataset selection | Oct 31, 2026 |
+| ⚪ | 1–2 | Problem statement, dataset card, EDA | Nov 7, 2026 |
+| ⚪ | 3–4 | Baseline pipeline + AI-assisted pipeline with before/after evidence | Nov 21, 2026 |
+| ⚪ | 5–6 | Comparative modeling + baseline vs. AI-assisted experiment | Dec 3, 2026 |
+| ⚪ | 7–9 | LaTeX report, final notebooks, Google Sites portfolio | Dec 7, 2026 |
+| ⚪ | 10 | Project defense | Dec 8–9, 2026 |
+| ⭐ | Bonus | Interactive Streamlit interface | Dec 6, 2026 |
+
+<sub>🟢 done · 🟡 in progress · ⚪ upcoming · ⭐ bonus</sub>
+
+<p align="right"><a href="#ai-assisted-data-preprocessing--comparative-ml-modeling">↑ back to top</a></p>
 
 ## Contributing
 
 `main` always runs end to end and only changes through reviewed pull requests.
 
+<details>
+<summary><b>Workflow: branch → commit → pull request</b></summary>
+
+<br/>
+
+```bash
+git checkout main && git pull
+git checkout -b eda/missing-values          # <stage>/<short-name>
+# ... work ...
+git commit -m "docs(eda): write observations on missing values"
+git push -u origin eda/missing-values       # then open a pull request
+```
+
 - **Branches:** `<stage>/<short-name>`, e.g. `eda/missing-values`, `prep/knn-imputer`, `model/random-forest`
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) with types `feat`, `fix`, `docs`, `exp`, `refactor`, `chore`
-  ```
-  feat(prep): add KNN imputation for station coordinates
-  exp(models): run random forest on both pipelines
-  ```
-- **Notebooks:** reusable code goes in `src/`; only one person edits a milestone notebook at a time;
-  outputs are stripped automatically by `nbstripout`.
+- **Reviews:** every pull request is read by at least one teammate and must pass the leakage checklist in the PR template.
+- **Notebooks:** reusable code goes in `src/`; only one person edits a milestone notebook at a time; outputs are stripped automatically.
 - **Milestones** are tagged: `stage-0`, `stage-1-2`, `stage-3-4`, `stage-5-6`, `final`.
+
+</details>
 
 ## Team
 
-**Iyed** · **Radja** · **Douaa**
+<table align="center">
+  <tr>
+    <td align="center" width="180">
+      <a href="https://github.com/Iyadbelala">
+        <img src="https://github.com/Iyadbelala.png?size=200" width="100" alt="Iyed"/><br/>
+        <b>Iyed</b>
+      </a><br/>
+      <sub>@Iyadbelala</sub>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/radjaa-b">
+        <img src="https://github.com/radjaa-b.png?size=200" width="100" alt="Radja"/><br/>
+        <b>Radja</b>
+      </a><br/>
+      <sub>@radjaa-b</sub>
+    </td>
+    <td align="center" width="180">
+      <a href="https://github.com/douaa-kk">
+        <img src="https://github.com/douaa-kk.png?size=200" width="100" alt="Douaa"/><br/>
+        <b>Douaa</b>
+      </a><br/>
+      <sub>@douaa-kk</sub>
+    </td>
+  </tr>
+</table>
 
-No one owns a stage: all three of us work on and review every part, from EDA to the final defense.
+<p align="center">No one owns a stage: all three of us work on and review every part, from EDA to the final defense.</p>
 
 ---
 
