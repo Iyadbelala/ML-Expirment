@@ -9,11 +9,11 @@ A controlled, leakage-free experiment across three or more machine learning mode
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-pipelines-F7931E?logo=scikitlearn&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/jupyter-notebooks-F37626?logo=jupyter&logoColor=white)
 ![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-261230)
-![Status](https://img.shields.io/badge/status-stage%200%20·%20dataset%20selection-informational)
+![Status](https://img.shields.io/badge/status-stage%203–4%20·%20preprocessing-informational)
 
 *Master's in Data Science: Data Science Programming · Machine Learning · Data Analysis*
 
-[Overview](#overview) · [Methodology](#methodology) · [Getting started](#getting-started) · [Dataset](#dataset) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Team](#team)
+[Overview](#overview) · [Methodology](#methodology) · [Getting started](#getting-started) · [Dataset](#dataset) · [EDA findings](#eda-findings) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Team](#team)
 
 </div>
 
@@ -91,7 +91,11 @@ ML-Expirment/
 │   └── processed/         # final pipeline outputs
 ├── notebooks/             # one structured notebook per milestone
 │   ├── 00_dataset_selection.ipynb
+│   ├── 01-Data_understanding-Final.ipynb   # Stage 1–2: merged team EDA
 │   └── scratch/           # personal exploration: <name>_<topic>.ipynb
+│       ├── douaa_eda_overview_missing.ipynb
+│       ├── iyed_target_outliers_categories.ipynb
+│       └── radja-eda-relationships-bias.ipynb
 ├── src/                   # shared code, imported by every notebook
 │   ├── config.py          # paths, RANDOM_STATE, target, split sizes
 │   ├── data.py            # loading + the one fixed train/val/test split
@@ -175,29 +179,87 @@ for name, model in get_models().items():
 
 ## Dataset
 
-The dataset is selected on **October 31, 2026** from the five proposed candidates:
+**Chosen: NYC Parking Tickets**, a multiclass classification task with target `Violation Code`.
+
+| | |
+|---|---|
+| **Source** | NYC Department of Finance parking violations, as published on Kaggle ([NYC Parking Tickets](https://www.kaggle.com/datasets/new-york-city/nyc-parking-tickets)) |
+| **Coverage** | Fiscal years 2014–2017 (Aug 2013 – Jun 2017), one CSV per year |
+| **Size** | ~42.3 M tickets: FY2014 9.10 M · FY2015 11.81 M · FY2016 10.63 M · FY2017 10.80 M |
+| **Schema** | 51 columns in FY2014–FY2016, 43 in FY2017 |
+| **Target** | `Violation Code`: highly imbalanced, the top 12 codes cover ~80% of tickets |
+
+**Setup:** download the four `Parking_Violations_Issued_-_Fiscal_Year_20XX_*.csv` files into `data/raw/`.
+The EDA notebook also finds them in Colab (`/content`, Google Drive) or Kaggle (`/kaggle/input`), or in any
+folder you set with the `DATA_DIR` environment variable.
+
+<details>
+<summary><b>How it was chosen</b>: the five candidates explored in Stage 0</summary>
+
+<br/>
 
 | Candidate | Likely task | Explored by |
 |---|---|---|
-| NYC Parking Tickets | Violation-type classification | [@Iyadbelala](https://github.com/Iyadbelala) |
+| **NYC Parking Tickets** ✅ | Violation-type classification | [@Iyadbelala](https://github.com/Iyadbelala) |
 | Hotel Reservation | Booking-cancellation prediction | [@Iyadbelala](https://github.com/Iyadbelala) |
 | CMS Open Payments 2025 | Payment-nature classification / amount regression | [@radjaa-b](https://github.com/radjaa-b) |
 | ACS PUMS 2022 California | Income classification / regression | [@radjaa-b](https://github.com/radjaa-b) |
 | Divvy Bike Trips | Member vs. casual classification / trip-duration regression | [@douaa-kk](https://github.com/douaa-kk) |
 
+</details>
+
 > [!NOTE]
-> Data is **never committed**. Download instructions, source, license and a dataset card will be added here
-> once the choice is made. Raw files go in `data/raw/`.
+> Data is **never committed**. Raw files stay untouched in `data/raw/` (gitignored).
+
+## EDA findings
+
+Stage 1–2 is complete: [`notebooks/01-Data_understanding-Final.ipynb`](notebooks/01-Data_understanding-Final.ipynb)
+brings together the three team investigations. Quality scans run on the **full data** in chunks. Relationship
+and bias analyses use a reproducible **~1% sample** (`RANDOM_STATE = 42`).
+
+| Issue | Evidence | Priority |
+|---|---|:-:|
+| Target leakage | `Violation Description`, `Sub Division`, `Law Section` and `Violation Legal Code` encode the target | High |
+| Duplicate records | 857,976 extra exact duplicates in FY2015 | High |
+| Class imbalance | Top 12 of the violation codes ≈ 80% of tickets | High |
+| Missing / placeholder values | 11 columns fully empty; `Vehicle Year = 0` in >10 M rows; placeholder dates | High |
+| Inconsistent categories | Many spellings of the same color, make or body type (`BLK` / `BK` / `BLACK`, …) | High |
+| Geographic missingness | County missing or unmapped for 75% of code `7` and 57% of code `36` tickets | High |
+| Temporal anomalies | Dates outside the fiscal-year window, hour `00` in 12-hour times | Medium |
+| Distribution shift | Code `36` rises from 1.0% (FY2014) to 12.9% (FY2017) as camera agency `V` grows | Medium |
+| Representation | Manhattan holds 34.9% of sampled tickets, Staten Island 1.4% | Medium |
+
+**Most informative features (Cramér's V):** `Issuing Agency` 0.29 · `County` 0.28 · `Hour` 0.16 ·
+`Vehicle Body Type` 0.15 · `Registration State` 0.08.
+
+<details>
+<summary><b>Proposed preprocessing</b>: conventional vs. AI-assisted (Stage 3–4 input)</summary>
+
+<br/>
+
+| Issue | Conventional approach | AI-assisted approach |
+|---|---|---|
+| Missing county | Explicit `Unknown` after mapping county codes | Contextual imputation |
+| Inconsistent labels | Rule-based standardization | Similarity-based / LLM-assisted matching |
+| Invalid dates and times | Fixed parsing rules; flag invalid values as missing | Anomaly detection |
+| Vehicle-year and curb anomalies | Plausibility ranges | Isolation Forest |
+| Class imbalance | Stratified split, macro-F1, per-class recall, class weights | Optional rebalancing in training folds only |
+| Target leakage | Drop leakage-prone columns | Not applicable |
+
+Any transformer that learns from the data is fit on the training split only. Evaluation also compares
+performance across fiscal years, counties and issuing agencies.
+
+</details>
 
 ## Roadmap
 
-![Progress](https://img.shields.io/badge/progress-stage%200%20of%2010-blue)
+![Progress](https://img.shields.io/badge/progress-stage%202%20of%2010-blue)
 
 | | Stage | Deliverable | Due |
 |:-:|---|---|---|
-| 🟡 | 0 | Group creation & dataset selection | Oct 31, 2026 |
-| ⚪ | 1–2 | Problem statement, dataset card, EDA | Nov 7, 2026 |
-| ⚪ | 3–4 | Baseline pipeline + AI-assisted pipeline with before/after evidence | Nov 21, 2026 |
+| 🟢 | 0 | Group creation & dataset selection: NYC Parking Tickets | Oct 31, 2026 |
+| 🟢 | 1–2 | Problem statement, dataset card, EDA | Nov 7, 2026 |
+| 🟡 | 3–4 | Baseline pipeline + AI-assisted pipeline with before/after evidence | Nov 21, 2026 |
 | ⚪ | 5–6 | Comparative modeling + baseline vs. AI-assisted experiment | Dec 3, 2026 |
 | ⚪ | 7–9 | LaTeX report, final notebooks, Google Sites portfolio | Dec 7, 2026 |
 | ⚪ | 10 | Project defense | Dec 8–9, 2026 |
