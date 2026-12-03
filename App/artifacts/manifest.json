@@ -1,0 +1,45 @@
+{
+  "feature_names.json": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:preprocessing_artifacts/feature_names.joblib",
+    "sha256_source": "2123e90789dce182229ae601b7703a66be2379707b9612137684df8bcfcea22f"
+  },
+  "results/sgd_A_results.csv": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:final_pipeline_A/sgd_A_results.csv",
+    "sha256_source": "97fea814dad1b67d169de50137daa715a0dacb1bc9c65b0ea621ad62686ef3cb"
+  },
+  "results/sgd_A_per_class.csv": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:final_pipeline_A/sgd_A_per_class.csv",
+    "sha256_source": "33c3d8f0f961e98a1f87b5fcbb043eff5139db46ab4081a3d04fb54bb5a7075b"
+  },
+  "models/sgd_A.npz": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:final_pipeline_A/sgd_A_model.joblib",
+    "sha256_source": "d2f9a9d463142d76c98e46e7d82bae521475776849bac2b69a9244d125d8ad1b",
+    "estimator": "SGDClassifier(loss='log_loss', penalty='l2', alpha=1e-6)"
+  },
+  "results/sgd_B_results.csv": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:final_pipeline_B/sgd_B_results.csv",
+    "sha256_source": "a54e036e407e5feb9602608e81f3b37bbef9ec04fd6c87ef38da3e37bb1f5d32"
+  },
+  "results/sgd_B_per_class.csv": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:final_pipeline_B/sgd_B_per_class.csv",
+    "sha256_source": "ac7d8a027e03b6ca680536ee3f5cb3978aa906a6d5b96a9c7f239868a80bc9e4"
+  },
+  "models/sgd_B.npz": {
+    "source": "SGD_AB_Complete_Final_Backup.zip:final_pipeline_B/sgd_B_model.joblib",
+    "sha256_source": "9057d263bb033587aeb4d1b704b6dac50ca87bcfa813e38275b837364ab0e88f",
+    "estimator": "SGDClassifier(loss='log_loss', penalty='l2', alpha=1e-6)"
+  },
+  "results/sgd_C_results.csv": {
+    "source": "SGD_Pipeline_C_COMPLETE.zip:sgd_C_results.csv",
+    "sha256_source": "fcb40e3f9f108f854aff04a51513cb762228657080febf2d9651f4cf12a5fc67"
+  },
+  "results/sgd_C_per_class.csv": {
+    "source": "SGD_Pipeline_C_COMPLETE.zip:sgd_C_per_class.csv",
+    "sha256_source": "1b8bea8acdf51186bfeafb994f3fe051fd3e3f94ac11fd5ea379890bb0c41ddb"
+  },
+  "models/sgd_C.npz": {
+    "source": "SGD_Pipeline_C_COMPLETE.zip:sgd_C_model.joblib",
+    "sha256_source": "6aabd1ea729df5d2aa08609171621cadb25f56ce280427eca76c9f28d08da0c0",
+    "estimator": "SGDClassifier(loss='log_loss', penalty='l2', alpha=1e-6)"
+  }
+}

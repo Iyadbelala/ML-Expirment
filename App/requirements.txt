@@ -1,0 +1,10 @@
+# The app itself: models run in NumPy, so no scikit-learn or PyTorch at runtime.
+streamlit>=1.68
+numpy>=1.26
+pandas>=2.2
+
+# Only for the scripts in App/scripts/ (already in the root requirements.txt):
+#   export_artifacts.py      joblib, scikit-learn
+#   build_violation_codes.py pyarrow
+#   sanity_check.py          pyarrow
+#   export_mlp.py            torch (one-off conversion)

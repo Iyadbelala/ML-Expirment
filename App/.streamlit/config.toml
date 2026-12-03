@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#0B0B0B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F5F5"
+textColor = "#0B0B0B"
+linkColor = "#0B0B0B"
+borderColor = "#E6E6E6"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+font = "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

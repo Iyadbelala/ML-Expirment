@@ -1,0 +1,401 @@
+{
+ "source": "Most frequent non-empty 'Violation Description' per code, raw FY2014-FY2017 files",
+ "codes": {
+  "1": {
+   "label": "01-No Intercity Pmt Displ",
+   "tickets": 7587
+  },
+  "2": {
+   "label": "02-No operator N/A/PH",
+   "tickets": 382
+  },
+  "3": {
+   "label": "03-Unauth passenger pick-up",
+   "tickets": 5846
+  },
+  "4": {
+   "label": "04A-Downtown Bus Area, Non-Bus",
+   "tickets": 3593
+  },
+  "5": {
+   "label": "BUS LANE VIOLATION",
+   "tickets": 614139
+  },
+  "6": {
+   "label": "06-Nighttime PKG (Trailer)",
+   "tickets": 1096
+  },
+  "7": {
+   "label": "FAILURE TO STOP AT RED LIGHT",
+   "tickets": 2161839
+  },
+  "8": {
+   "label": "08-Engine Idling",
+   "tickets": 11901
+  },
+  "9": {
+   "label": "09-Blocking the Box",
+   "tickets": 89853
+  },
+  "10": {
+   "label": "10-No Stopping",
+   "tickets": 153005
+  },
+  "11": {
+   "label": "11-No Stand (exc hotel load)",
+   "tickets": 18880
+  },
+  "12": {
+   "label": "12-No Stand (snow emergency)",
+   "tickets": 207
+  },
+  "13": {
+   "label": "13-No Stand (taxi stand)",
+   "tickets": 110954
+  },
+  "14": {
+   "label": "14-No Standing",
+   "tickets": 3609275
+  },
+  "15": {
+   "label": null,
+   "tickets": 171
+  },
+  "16": {
+   "label": "16A-No Std (Com Veh) Non-COM",
+   "tickets": 830598
+  },
+  "17": {
+   "label": "17-No Stand (exc auth veh)",
+   "tickets": 366382
+  },
+  "18": {
+   "label": "18-No Stand (bus lane)",
+   "tickets": 72747
+  },
+  "19": {
+   "label": "19-No Stand (bus stop)",
+   "tickets": 1216265
+  },
+  "20": {
+   "label": "20A-No Parking (Non-COM)",
+   "tickets": 2437682
+  },
+  "21": {
+   "label": "21-No Parking (street clean)",
+   "tickets": 5930683
+  },
+  "22": {
+   "label": "22-No Parking (exc hotel load)",
+   "tickets": 307
+  },
+  "23": {
+   "label": "23-No Parking (taxi stand)",
+   "tickets": 36034
+  },
+  "24": {
+   "label": "24-No Parking (exc auth veh)",
+   "tickets": 187335
+  },
+  "25": {
+   "label": "25-No Stand (commutr van stop)",
+   "tickets": 780
+  },
+  "26": {
+   "label": "26-No Stnd (for-hire veh only)",
+   "tickets": 3001
+  },
+  "27": {
+   "label": "27-No Parking (exc handicap)",
+   "tickets": 36722
+  },
+  "28": {
+   "label": "28-O/T STD,DPL/Con,30 Mn,D Dec",
+   "tickets": 51
+  },
+  "29": {
+   "label": "29-Altered Intercity bus pmt",
+   "tickets": 169
+  },
+  "30": {
+   "label": "30-No stopping/standing",
+   "tickets": 1638
+  },
+  "31": {
+   "label": "31-No Stand (Com. Mtr. Zone)",
+   "tickets": 628675
+  },
+  "32": {
+   "label": "32-Overtime PKG-Missing Meter",
+   "tickets": 829
+  },
+  "33": {
+   "label": "33-Feeding Meter",
+   "tickets": 107
+  },
+  "34": {
+   "label": "34-Expired Meter",
+   "tickets": 829
+  },
+  "35": {
+   "label": "35-Selling/Offer Merchandise",
+   "tickets": 19350
+  },
+  "36": {
+   "label": "PHTO SCHOOL ZN SPEED VIOLATION",
+   "tickets": 3583082
+  },
+  "37": {
+   "label": "37-Expired Muni Meter",
+   "tickets": 2817874
+  },
+  "38": {
+   "label": "38-Failure to Display Muni Rec",
+   "tickets": 4868106
+  },
+  "39": {
+   "label": "39-Overtime PKG-Time Limt Post",
+   "tickets": 33724
+  },
+  "40": {
+   "label": "40-Fire Hydrant",
+   "tickets": 1972067
+  },
+  "41": {
+   "label": null,
+   "tickets": 21242
+  },
+  "42": {
+   "label": "42-Exp. Muni-Mtr (Com. Mtr. Z)",
+   "tickets": 327027
+  },
+  "43": {
+   "label": "43-Exp. Mtr. (Com. Mtr. Zone)",
+   "tickets": 1947
+  },
+  "44": {
+   "label": "44-Exc Limit (Com. Mtr. Zone)",
+   "tickets": 109
+  },
+  "45": {
+   "label": "45-Traffic Lane",
+   "tickets": 117241
+  },
+  "46": {
+   "label": "46A-Double Parking (Non-COM)",
+   "tickets": 2238563
+  },
+  "47": {
+   "label": "47-Double PKG-Midtown",
+   "tickets": 481019
+  },
+  "48": {
+   "label": "48-Bike Lane",
+   "tickets": 286995
+  },
+  "49": {
+   "label": "49-Excavation (obstruct traff)",
+   "tickets": 5334
+  },
+  "50": {
+   "label": "50-Crosswalk",
+   "tickets": 382073
+  },
+  "51": {
+   "label": "51-Sidewalk",
+   "tickets": 264816
+  },
+  "52": {
+   "label": "52-Intersection",
+   "tickets": 5090
+  },
+  "53": {
+   "label": "53-Safety Zone",
+   "tickets": 126775
+  },
+  "54": {
+   "label": null,
+   "tickets": 166
+  },
+  "55": {
+   "label": "55-Tunnel/Elevated Roadway",
+   "tickets": 1384
+  },
+  "56": {
+   "label": "56-Divided Highway",
+   "tickets": 2097
+  },
+  "57": {
+   "label": "57-Blue Zone",
+   "tickets": 189
+  },
+  "58": {
+   "label": "58-Marginal Street/Water Front",
+   "tickets": 215
+  },
+  "59": {
+   "label": "59-Angle PKG-Commer. Vehicle",
+   "tickets": 1669
+  },
+  "60": {
+   "label": "60-Angle Parking",
+   "tickets": 38834
+  },
+  "61": {
+   "label": "61-Wrong Way",
+   "tickets": 51253
+  },
+  "62": {
+   "label": "62-Beyond Marked Space",
+   "tickets": 24604
+  },
+  "63": {
+   "label": "63-Nighttime STD/PKG in a Park",
+   "tickets": 4888
+  },
+  "64": {
+   "label": "64-No STD Ex Con/DPL, D/S Dec",
+   "tickets": 57429
+  },
+  "65": {
+   "label": "65-O/T STD,Dpl/Con,30 Mn,D/S",
+   "tickets": 506
+  },
+  "66": {
+   "label": "66-Detached Trailer",
+   "tickets": 105403
+  },
+  "67": {
+   "label": "67-Blocking Ped. Ramp",
+   "tickets": 123588
+  },
+  "68": {
+   "label": "68-Not Pkg. Comp. w Psted Sign",
+   "tickets": 90400
+  },
+  "69": {
+   "label": "69-Failure to Disp Muni Recpt",
+   "tickets": 959147
+  },
+  "70": {
+   "label": "70A-Reg. Sticker Expired (NYS)",
+   "tickets": 973577
+  },
+  "71": {
+   "label": "71A-Insp Sticker Expired (NYS)",
+   "tickets": 2106336
+  },
+  "72": {
+   "label": "72-Insp Stkr Mutilated",
+   "tickets": 57625
+  },
+  "73": {
+   "label": "73-Reg Stkr Mutilated",
+   "tickets": 18685
+  },
+  "74": {
+   "label": "74-Missing Display Plate",
+   "tickets": 415499
+  },
+  "75": {
+   "label": "75-No Match-Plate/Reg. Sticker",
+   "tickets": 27189
+  },
+  "76": {
+   "label": null,
+   "tickets": 154
+  },
+  "77": {
+   "label": "77-Parked Bus (exc desig area)",
+   "tickets": 66129
+  },
+  "78": {
+   "label": "78-Nighttime PKG on Res Street",
+   "tickets": 273619
+  },
+  "79": {
+   "label": "79-Bus Layover (No Pass)",
+   "tickets": 11701
+  },
+  "80": {
+   "label": "80-Missing Equipment (specify)",
+   "tickets": 27233
+  },
+  "81": {
+   "label": "81-No STD Ex C,A&D Dec, 30 Mn",
+   "tickets": 706
+  },
+  "82": {
+   "label": "82-Unaltered Commerc Vehicle",
+   "tickets": 133042
+  },
+  "83": {
+   "label": "83-Improper Registration",
+   "tickets": 58050
+  },
+  "84": {
+   "label": "84-Platform lifts in low posit",
+   "tickets": 263194
+  },
+  "85": {
+   "label": "85-Storage-3 hour Commercial",
+   "tickets": 111765
+  },
+  "86": {
+   "label": "86-Midtown PKG or STD-3 hr lim",
+   "tickets": 282
+  },
+  "87": {
+   "label": null,
+   "tickets": 52
+  },
+  "88": {
+   "label": null,
+   "tickets": 261
+  },
+  "89": {
+   "label": "89-No Stand Exc Com Plate",
+   "tickets": 13504
+  },
+  "90": {
+   "label": null,
+   "tickets": 302
+  },
+  "91": {
+   "label": "91-Veh for Sale (Dealer Only)",
+   "tickets": 7415
+  },
+  "92": {
+   "label": "92-Washing/Repairing Vehicle",
+   "tickets": 379
+  },
+  "93": {
+   "label": "93-Repair Flat Tire (Maj Road)",
+   "tickets": 133
+  },
+  "94": {
+   "label": "Field Release Agreement",
+   "tickets": 5497
+  },
+  "95": {
+   "label": null,
+   "tickets": 1132
+  },
+  "96": {
+   "label": "96-Railroad Crossing",
+   "tickets": 473
+  },
+  "97": {
+   "label": "97-Vacant Lot",
+   "tickets": 1031
+  },
+  "98": {
+   "label": "98-Obstructing Driveway",
+   "tickets": 189645
+  },
+  "99": {
+   "label": null,
+   "tickets": 20775
+  }
+ }
+}
