@@ -1,16 +1,13 @@
 """Test-set results reported by the modelling notebooks.
 
-Every number shown in the app comes from a file in `artifacts/results/`:
-    sgd_{A,B,C}_results.csv / _per_class.csv   copied from the SGD notebooks' zips
-    mlp_{A,B}_results.csv / _per_class.csv     copied by scripts/export_mlp.py, when run
-    mlp_results_from_notebook.json             MLP test metrics transcribed from the saved
-                                               outputs of 05-06-MLP-Final-Neutral.ipynb,
-                                               used until the real CSVs are exported
+Every number shown in the app comes from a file in `artifacts/results/`, copied unchanged
+from the notebooks' output zips (see artifacts/manifest.json):
+    sgd_{A,B,C}_results.csv / _per_class.csv   by scripts/export_artifacts.py
+    mlp_{A,B}_results.csv / _per_class.csv     by scripts/export_mlp.py
 """
 
 from __future__ import annotations
 
-import json
 from functools import cache, lru_cache
 
 import pandas as pd
@@ -19,7 +16,6 @@ from predictor import ARTIFACTS_DIR
 from predictor.models import MODELS
 
 RESULTS_DIR = ARTIFACTS_DIR / "results"
-MLP_FALLBACK = RESULTS_DIR / "mlp_results_from_notebook.json"
 
 # key -> (label, one-line definition)
 METRICS: dict[str, tuple[str, str]] = {
@@ -52,19 +48,14 @@ def per_class(model: str, pipeline: str) -> pd.DataFrame | None:
 @lru_cache(maxsize=1)
 def test_results() -> pd.DataFrame:
     """One row per (model, pipeline) with the shared metrics and compute costs."""
-    fallback = json.loads(MLP_FALLBACK.read_text()) if MLP_FALLBACK.is_file() else {}
     rows = []
     for spec in MODELS.values():
         for p in spec.pipelines:
             csv = RESULTS_DIR / f"{spec.key}_{p}_results.csv"
-            if csv.is_file():
-                record = pd.read_csv(csv).iloc[0].to_dict()
-                source = f"artifacts/results/{csv.name}"
-            elif p in fallback.get("runs", {}):
-                record = dict(fallback["runs"][p])
-                source = fallback["source"]
-            else:
+            if not csv.is_file():
                 continue
+            record = pd.read_csv(csv).iloc[0].to_dict()
+            source = f"artifacts/results/{csv.name}"
 
             pc = per_class(spec.key, p)
             if pc is not None:

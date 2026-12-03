@@ -41,5 +41,31 @@
     "source": "SGD_Pipeline_C_COMPLETE.zip:sgd_C_model.joblib",
     "sha256_source": "6aabd1ea729df5d2aa08609171621cadb25f56ce280427eca76c9f28d08da0c0",
     "estimator": "SGDClassifier(loss='log_loss', penalty='l2', alpha=1e-6)"
+  },
+  "models/mlp_A.npz": {
+    "source": "mlp_final_results.zip:mlp_final_results/mlp_A_model.pt",
+    "sha256_source": "fdb769f71d762fd2b90098afb8501a68308c96b59dbc42df7a6a850c36ddcd33",
+    "estimator": "MLP 229-1024-512-99, BatchNorm, ReLU (numpy forward pass matches PyTorch, max gap 1.9e-06)"
+  },
+  "results/mlp_A_results.csv": {
+    "source": "mlp_final_results.zip:mlp_final_results/mlp_A_results.csv",
+    "sha256_source": "86b4b4efc50a0b615ff407e70bf81a0a89359e1816f79010d7a52df5b0e5cfff"
+  },
+  "results/mlp_A_per_class.csv": {
+    "source": "mlp_final_results.zip:mlp_final_results/mlp_A_per_class.csv",
+    "sha256_source": "f13dce17c5e2aa6d32e3afbd7a0a367d527bc3daca05387a1042bde81840948d"
+  },
+  "models/mlp_B.npz": {
+    "source": "mlp_final_results.zip:mlp_final_results/mlp_B_model.pt",
+    "sha256_source": "0e773616e7481daea867eb0a4048e2d971124f29686ca129e28413aae4f29124",
+    "estimator": "MLP 229-1024-512-99, BatchNorm, ReLU (numpy forward pass matches PyTorch, max gap 1.9e-06)"
+  },
+  "results/mlp_B_results.csv": {
+    "source": "mlp_final_results.zip:mlp_final_results/mlp_B_results.csv",
+    "sha256_source": "6177023bed4bedc6ce4ad75b64361c20d16a402bec341d27b6a28aba2ede1dce"
+  },
+  "results/mlp_B_per_class.csv": {
+    "source": "mlp_final_results.zip:mlp_final_results/mlp_B_per_class.csv",
+    "sha256_source": "5711f10851cae0c70105f5c1ff5ccb31d3a0ab4fbd10cfad61dab029d3316988"
   }
 }

@@ -147,7 +147,10 @@ def main() -> int:
         }
         print(f"models/sgd_{pipeline}.npz        coef {model.coef_.shape}, intercept (99,)")
 
-    (ARTIFACTS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    # Keep entries other scripts recorded (export_mlp.py adds the MLP files).
+    manifest_path = ARTIFACTS / "manifest.json"
+    existing = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+    manifest_path.write_text(json.dumps({**existing, **manifest}, indent=2) + "\n")
     print(f"\nWrote {len(manifest)} artifacts to {ARTIFACTS.relative_to(REPO_DIR)}/")
     return 0
 

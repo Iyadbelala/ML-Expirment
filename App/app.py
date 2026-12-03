@@ -44,7 +44,8 @@ ENCODER = load_encoder()
 RESULTS = test_results()
 
 DEFAULTS = {
-    "model": "sgd",
+    # MLP A is the best run on macro-F1; fall back to SGD if its weights are absent.
+    "model": "mlp" if MODELS["mlp"].any_available() else "sgd",
     "pipeline": "A",
     "borough": "NY",
     "precinct": "14",

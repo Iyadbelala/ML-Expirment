@@ -46,7 +46,7 @@ App/
 | Script | What it does | Needs |
 |---|---|---|
 | `scripts/export_artifacts.py` | Reads the SGD zips in `results/figures/`, checks each model (log-loss SGDClassifier, 99 × 229 weights, labels 1 to 99) and writes the weights and results. | joblib, scikit-learn |
-| `scripts/export_mlp.py <zip or folder>` | Converts the MLP checkpoints to `.npz` and checks that the NumPy forward pass matches PyTorch (max gap under 1e-4, same argmax). | torch |
+| `scripts/export_mlp.py <zip or folder>` | Converts the MLP checkpoints to `.npz` and checks that the NumPy forward pass matches PyTorch (max gap under 1e-4, same argmax; the actual gap was 1.9e-6). | torch |
 | `scripts/build_violation_codes.py` | Takes the most common description for each code from the raw CSVs. | pyarrow, `data/raw/` |
 | `scripts/sanity_check.py` | Samples raw tickets, cleans them with the Phase 3 rules, runs them through the app's encoder and models, and compares accuracy and weighted-F1 with the reported test results. | pyarrow, `data/raw/` |
 
@@ -67,18 +67,25 @@ mapping were off by one, accuracy would collapse. The latest run on 211,139 samp
 | SGD A | 0.422 | 0.422 | 0.368 | 0.368 |
 | SGD B | 0.420 | 0.421 | 0.364 | 0.364 |
 | SGD C | 0.422 | 0.421 | 0.364 | 0.364 |
+| MLP A | 0.449 | 0.447 | 0.427 | 0.425 |
+| MLP B | 0.448 | 0.446 | 0.424 | 0.422 |
 
-## Connecting the MLP
+The sample is drawn from all four years, not from the exact test split, so small differences are
+expected.
 
-The MLP is already wired into the app: the model list, inference code and result cards are
-built. It shows as "not connected" until its weights are added. To add them:
+## Models in the app
 
-1. Download `mlp_final_results.zip` from the Kaggle notebook output (`05-06-MLP-Final-Neutral`).
-2. From the repository root, run `python App/scripts/export_mlp.py path/to/mlp_final_results.zip`.
+| Model | Pipelines | Source |
+|---|---|---|
+| SGD logistic regression | A, B, C | `results/figures/SGD_AB_Complete_Final_Backup.zip`, `SGD_Pipeline_C_COMPLETE.zip` |
+| Multilayer perceptron | A, B | `results/figures/mlp_final_results.zip` (Kaggle output of `05-06-MLP-Final-Neutral`) |
 
-This writes `artifacts/models/mlp_{A,B}.npz` and copies the MLP results and per-class CSVs. After
-a restart, the MLP can be selected for predictions. Its per-class reliability numbers also appear,
-and they replace the metrics hand-copied into `artifacts/results/mlp_results_from_notebook.json`.
+The app opens on the MLP, the best run on macro-F1. `artifacts/manifest.json` records which file
+inside which zip each artifact came from, with its SHA-256.
+
+After retraining the MLP, re-export it with
+`python App/scripts/export_mlp.py results/figures/mlp_final_results.zip`. This rewrites
+`artifacts/models/mlp_{A,B}.npz` and the MLP results CSVs. Restart the app afterwards.
 
 To add another model:
 

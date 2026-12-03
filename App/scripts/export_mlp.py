@@ -1,10 +1,10 @@
 """Convert the MLP checkpoints from the Kaggle run into numpy weights for the app.
 
 05-06-MLP-Final-Neutral.ipynb saves its outputs to /kaggle/working/mlp_final_results.zip
-(mlp_{A,B}_model.pt, mlp_{A,B}_results.csv, mlp_{A,B}_per_class.csv, ...). That archive
-is not in the repository. Download it from the Kaggle notebook's Output tab, then run:
+(mlp_{A,B}_model.pt, mlp_{A,B}_results.csv, mlp_{A,B}_per_class.csv, ...). A copy sits in
+results/figures/; to re-export, or after retraining, run:
 
-    python App/scripts/export_mlp.py path/to/mlp_final_results.zip
+    python App/scripts/export_mlp.py results/figures/mlp_final_results.zip
     # or point at an unzipped folder that holds the same files
 
 PyTorch is needed for this one-off conversion only; the app runs the network in numpy.
@@ -14,7 +14,9 @@ The script checks that the numpy forward pass matches PyTorch before writing any
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -49,6 +51,9 @@ class Source:
         else:
             self._zip = zipfile.ZipFile(path)
             self._files = {Path(n).name: n for n in self._zip.namelist() if not n.endswith("/")}
+
+    def label(self, name: str) -> str:
+        return f"{self.path.name}:{self._files[name]}" if not self.path.is_dir() else name
 
     def read(self, name: str) -> bytes | None:
         entry = self._files.get(name)
@@ -98,13 +103,19 @@ def main() -> int:
     (ARTIFACTS / "models").mkdir(parents=True, exist_ok=True)
     (ARTIFACTS / "results").mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
+    manifest: dict[str, dict] = {}
     exported = 0
 
     for p in MODELS["mlp"].pipelines:
-        raw = source.read(f"mlp_{p}_model.pt") or source.read(f"mlp_{p}_best_checkpoint.pt")
-        if raw is None:
+        weights_name = next(
+            (n for n in (f"mlp_{p}_model.pt", f"mlp_{p}_best_checkpoint.pt")
+             if source.read(n) is not None),
+            None,
+        )
+        if weights_name is None:
             print(f"Pipeline {p}: no mlp_{p}_model.pt in {args.source}, skipped.")
             continue
+        raw = source.read(weights_name)
 
         state = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
         weights = {k: v.float().numpy() for k, v in state.items() if k in EXPECTED_SHAPES}
@@ -125,14 +136,28 @@ def main() -> int:
             return 1
 
         np.savez_compressed(ARTIFACTS / "models" / f"mlp_{p}.npz", **weights)
+        manifest[f"models/mlp_{p}.npz"] = {
+            "source": source.label(weights_name),
+            "sha256_source": hashlib.sha256(raw).hexdigest(),
+            "estimator": "MLP 229-1024-512-99, BatchNorm, ReLU (numpy forward pass "
+                         f"matches PyTorch, max gap {gap:.1e})",
+        }
         for suffix in ("results.csv", "per_class.csv"):
-            data = source.read(f"mlp_{p}_{suffix}")
+            name = f"mlp_{p}_{suffix}"
+            data = source.read(name)
             if data is not None:
-                (ARTIFACTS / "results" / f"mlp_{p}_{suffix}").write_bytes(data)
+                (ARTIFACTS / "results" / name).write_bytes(data)
+                manifest[f"results/{name}"] = {
+                    "source": source.label(name),
+                    "sha256_source": hashlib.sha256(data).hexdigest(),
+                }
         print(f"Pipeline {p}: exported models/mlp_{p}.npz (matches PyTorch, max gap {gap:.1e})")
         exported += 1
 
     if exported:
+        manifest_path = ARTIFACTS / "manifest.json"
+        existing = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+        manifest_path.write_text(json.dumps({**existing, **manifest}, indent=2) + "\n")
         print("Restart the Streamlit app to load the MLP.")
     return 0 if exported else 1
 
