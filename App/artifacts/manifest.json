@@ -67,5 +67,31 @@
   "results/mlp_B_per_class.csv": {
     "source": "mlp_final_results.zip:mlp_final_results/mlp_B_per_class.csv",
     "sha256_source": "5711f10851cae0c70105f5c1ff5ccb31d3a0ab4fbd10cfad61dab029d3316988"
+  },
+  "models/rf_A.npz": {
+    "source": "Random_forest_delivrebles.zip:stage5_6_iyed/random_forest_A_model.joblib",
+    "sha256_source": "9571bed75422fa75554a94a8ec1563150838d0c445ee2191c8585f2dffe4c60f",
+    "estimator": "RandomForestClassifier(n_estimators=100, max_features='sqrt', max_samples=1000000, min_samples_leaf=20), 2,008,004 nodes (numpy forest matches scikit-learn 1.9.1, max gap 3.7e-09, same top 5)"
+  },
+  "results/rf_A_results.csv": {
+    "source": "Random_forest_delivrebles.zip:stage5_6_iyed/random_forest_A_results.csv",
+    "sha256_source": "947a56a287a57a04e8a3b5c748fe785bbf171d398e65b8872a8790e4d583133d"
+  },
+  "results/rf_A_per_class.csv": {
+    "source": "Random_forest_delivrebles.zip:stage5_6_iyed/random_forest_A_per_class.csv",
+    "sha256_source": "721018c5523df84f09ef3be283cb45e4c5402b27eaaa1698da33397bd19f73ad"
+  },
+  "models/rf_B.npz": {
+    "source": "Random_forest_delivrebles.zip:stage5_6_iyed/random_forest_B_model.joblib",
+    "sha256_source": "ade72efcacda83b2262ae33295d331c5b6e69bff732091cab085aca5f3c183e9",
+    "estimator": "RandomForestClassifier(n_estimators=100, max_features='sqrt', max_samples=1000000, min_samples_leaf=20), 2,020,276 nodes (numpy forest matches scikit-learn 1.9.1, max gap 5.3e-09, same top 5)"
+  },
+  "results/rf_B_results.csv": {
+    "source": "Random_forest_delivrebles.zip:stage5_6_iyed/random_forest_B_results.csv",
+    "sha256_source": "455b71e43ff1efeefbd2a6a244f2fa2e63736816dc3c1008f7c7c3a9c1c867b6"
+  },
+  "results/rf_B_per_class.csv": {
+    "source": "Random_forest_delivrebles.zip:stage5_6_iyed/random_forest_B_per_class.csv",
+    "sha256_source": "d1e8af45733a86bb1698dc7713e2e263630b1e17483a0a31c1820fdd57b3b59f"
   }
 }

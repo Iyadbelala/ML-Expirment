@@ -4,7 +4,7 @@ Samples raw tickets from data/raw/, cleans them with the Phase 3 data-quality ru
 (notebooks/03-Baseline_pipline-final.ipynb, section 1.4), encodes them with the app's
 FeatureEncoder and scores every exported model. If a single column were misaligned,
 accuracy would collapse; matching the notebooks' test accuracy (about 42% for SGD,
-45% for MLP) shows the app sees tickets the way the models were trained to.
+45% for MLP and random forest) shows the app sees tickets the way the models were trained to.
 
 The sample mixes train/validation/test rows and skips de-duplication, so expect
 numbers close to, not identical with, the reported test metrics.

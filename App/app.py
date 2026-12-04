@@ -284,15 +284,17 @@ with tab_predict:
 # ---------------------------------------------------------------- models
 SGD_LAYERS = [("229", 22, False), ("99", 10, False)]
 MLP_LAYERS = [("229", 22, False), ("1024", 100, True), ("512", 50, True), ("99", 10, False)]
+RF_LAYERS = [("229", 22, False), ("100 trees", 100, True), ("99", 10, False)]
+FAMILIES = {"sgd": "Linear", "mlp": "Neural network", "rf": "Tree ensemble"}
 
 with tab_models:
     ui.render(ui.section(
         "02 · Models",
-        "Two model families, one evaluation",
-        "Both read the same 229 features and are scored by the same evaluation function on the "
-        "untouched test split of 6,188,140 tickets.",
+        "Three model families, one evaluation",
+        "All three read the same 229 features and are scored by the same evaluation function on "
+        "the untouched test split of 6,188,140 tickets.",
     ))
-    left, right = st.columns(2, gap="medium")
+    left, middle, right = st.columns(3, gap="medium")
     for column, key, layers, text, spec_rows in (
         (left, "sgd", SGD_LAYERS,
          "A linear classifier: one logistic model per violation code, trained by stochastic "
@@ -302,7 +304,7 @@ with tab_models:
           ("Training", "9 epochs, batches of 500,000, reshuffled each epoch"),
           ("Parameters", "22,770"),
           ("Notebooks", "05-sgd-logistic-regression-pipeline-{A,B,C}")]),
-        (right, "mlp", MLP_LAYERS,
+        (middle, "mlp", MLP_LAYERS,
          "A neural network with two hidden layers, trained on GPU with a class-weighted loss "
          "so rare violation codes carry more weight.",
          [("Architecture", "229 → 1024 → 512 → 99"),
@@ -312,13 +314,22 @@ with tab_models:
           ("Training", "50 epochs, batch 4,096; best epoch A 42, B 48"),
           ("Parameters", "814,179"),
           ("Notebook", "05-06-MLP-Final-Neutral")]),
+        (right, "rf", RF_LAYERS,
+         "An ensemble of 100 decision trees, each grown on its own bootstrap sample; the "
+         "forest's score for a code is the mean of the trees' leaf shares.",
+         [("Estimator", "RandomForestClassifier, 100 trees"),
+          ("Splits", "√229 ≈ 15 candidate features per split"),
+          ("Sampling", "Bootstrap of 1,000,000 tickets per tree"),
+          ("Leaves", "At least 20 tickets, tuned on validation macro-F1"),
+          ("Class weights", "None"),
+          ("Size", "About 2.0M nodes, 1.0M leaves")]),
     ):
         spec = MODELS[key]
         live = [p for p in spec.pipelines if spec.is_available(p)]
         with column:
             ui.render(ui.model_card(
                 name=spec.name,
-                family="Linear" if key == "sgd" else "Neural network",
+                family=FAMILIES[key],
                 status=f"Live · {' '.join(live)}" if live else "Not connected",
                 live=bool(live),
                 text=text,
@@ -418,7 +429,7 @@ with tab_pipelines:
     delta_metrics = ["macro_f1", "macro_recall", "macro_f1_treated", "macro_recall_treated"]
     delta_rows = [
         (run_label(m, p), [delta(m, p, k) for k in delta_metrics])
-        for m, p in (("sgd", "B"), ("sgd", "C"), ("mlp", "B"))
+        for m, p in (("sgd", "B"), ("sgd", "C"), ("mlp", "B"), ("rf", "B"))
         if delta(m, p, "macro_f1") is not None
     ]
     ui.render(ui.delta_grid([METRICS[k][0] for k in delta_metrics], delta_rows))

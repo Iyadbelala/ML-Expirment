@@ -1,9 +1,9 @@
 """Model registry and numpy inference for the trained classifiers.
 
-The models were trained on Kaggle (SGD with scikit-learn 1.6.1, MLP with PyTorch).
-Instead of unpickling those objects at runtime, which ties the app to exact library
-versions, `App/scripts/` exports their weights once to `.npz` files and the forward
-passes below reproduce the original `predict_proba` with numpy alone.
+The models were trained on Kaggle (SGD and random forest with scikit-learn 1.6.1, MLP
+with PyTorch). Instead of unpickling those objects at runtime, which ties the app to
+exact library versions, `App/scripts/` exports their weights (or trees) once to `.npz`
+files and the classes below reproduce the original `predict_proba` with numpy alone.
 """
 
 from __future__ import annotations
@@ -81,6 +81,72 @@ class MLPClassifier:
         return e / e.sum(axis=1, keepdims=True)
 
 
+class RandomForest:
+    """`RandomForestClassifier` with 100 trees, from the Stage 5-6 random-forest run.
+
+    `scripts/export_rf.py` flattens the fitted trees into arrays. An internal node holds
+    a feature, a threshold and two child references: a reference r >= 0 is internal node
+    r, and r < 0 is leaf ~r. `roots` holds each tree's first reference. Each leaf keeps
+    the class shares of its training samples, stored sparsely (CSR: leaf_ptr, leaf_class,
+    leaf_proba).
+
+    `predict_proba` follows scikit-learn: X is cast to float32, a sample goes left when
+    X[feature] <= threshold, and the forest's score for a class is the mean of that
+    class's share in the leaf each tree reaches.
+    """
+
+    CHUNK = 4096  # rows per batch, which bounds memory on large inputs
+
+    def __init__(self, arrays: dict[str, np.ndarray]):
+        self.roots = np.asarray(arrays["roots"], dtype=np.int64)
+        self.feature = np.asarray(arrays["feature"], dtype=np.intp)
+        self.threshold = np.asarray(arrays["threshold"], dtype=np.float64)
+        self.left = np.asarray(arrays["left"], dtype=np.int64)
+        self.right = np.asarray(arrays["right"], dtype=np.int64)
+        self.leaf_ptr = np.asarray(arrays["leaf_ptr"], dtype=np.int64)
+        self.leaf_class = np.asarray(arrays["leaf_class"], dtype=np.intp)
+        self.leaf_proba = np.asarray(arrays["leaf_proba"], dtype=np.float64)
+
+    @classmethod
+    def load(cls, path: Path) -> RandomForest:
+        with np.load(path) as z:
+            return cls({k: z[k] for k in z.files})
+
+    @property
+    def n_trees(self) -> int:
+        return len(self.roots)
+
+    def apply(self, X: np.ndarray) -> np.ndarray:
+        """Leaf reached in every tree, shape (n_samples, n_trees)."""
+        X = np.asarray(X, dtype=np.float32).astype(np.float64)
+        if np.isnan(X).any():
+            raise ValueError("RandomForest expects inputs without NaN.")
+        node = np.tile(self.roots, (len(X), 1))
+        rows = np.broadcast_to(np.arange(len(X))[:, None], node.shape)
+        active = node >= 0
+        while active.any():
+            n = node[active]
+            go_left = X[rows[active], self.feature[n]] <= self.threshold[n]
+            node[active] = np.where(go_left, self.left[n], self.right[n])
+            active = node >= 0
+        return ~node
+
+    def _proba(self, X: np.ndarray) -> np.ndarray:
+        leaves = self.apply(X).ravel()
+        start = self.leaf_ptr[leaves]
+        length = self.leaf_ptr[leaves + 1] - start
+        # Positions of every stored (class, share) pair of every reached leaf.
+        offsets = np.repeat(start - np.cumsum(length) + length, length) + np.arange(length.sum())
+        sample = np.repeat(np.arange(len(leaves)) // self.n_trees, length)
+        flat = sample * N_CLASSES + self.leaf_class[offsets]
+        total = np.bincount(flat, weights=self.leaf_proba[offsets], minlength=len(X) * N_CLASSES)
+        return total.reshape(len(X), N_CLASSES) / self.n_trees
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        X = np.atleast_2d(X)
+        return np.vstack([self._proba(X[i:i + self.CHUNK]) for i in range(0, len(X), self.CHUNK)])
+
+
 @dataclass(frozen=True)
 class ModelSpec:
     key: str
@@ -119,6 +185,16 @@ MODELS: dict[str, ModelSpec] = {
         loader=MLPClassifier,
         file_pattern="mlp_{p}.npz",
         how_to_enable="python App/scripts/export_mlp.py path/to/mlp_final_results.zip",
+    ),
+    "rf": ModelSpec(
+        key="rf",
+        name="Random Forest",
+        short="RF",
+        pipelines=("A", "B"),
+        loader=RandomForest,
+        file_pattern="rf_{p}.npz",
+        how_to_enable="python App/scripts/export_rf.py "
+                      "results/figures/Random_forest_delivrebles.zip",
     ),
 }
 

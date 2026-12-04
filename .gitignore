@@ -22,3 +22,7 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Random-forest deliverables: 461 MB, over GitHub's 100 MB limit. The app uses the
+# exported App/artifacts/models/rf_{A,B}.npz instead (see App/scripts/export_rf.py).
+results/figures/Random_forest_delivrebles.zip

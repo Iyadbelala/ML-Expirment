@@ -8,3 +8,4 @@ pandas>=2.2
 #   build_violation_codes.py pyarrow
 #   sanity_check.py          pyarrow
 #   export_mlp.py            torch (one-off conversion)
+#   export_rf.py             joblib, scikit-learn (one-off conversion)

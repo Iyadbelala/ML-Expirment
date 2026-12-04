@@ -4,6 +4,8 @@ Every number shown in the app comes from a file in `artifacts/results/`, copied 
 from the notebooks' output zips (see artifacts/manifest.json):
     sgd_{A,B,C}_results.csv / _per_class.csv   by scripts/export_artifacts.py
     mlp_{A,B}_results.csv / _per_class.csv     by scripts/export_mlp.py
+    rf_{A,B}_results.csv / _per_class.csv      by scripts/export_rf.py (renamed from
+                                               random_forest_{A,B}_*.csv)
 """
 
 from __future__ import annotations
